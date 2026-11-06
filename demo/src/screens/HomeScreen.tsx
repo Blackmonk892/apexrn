@@ -11,6 +11,17 @@ interface HomeScreenProps {
 // One entry per component demo, in dependency order (plan §5.3).
 const GROUPS: { title: string; items: { id: string; name: string }[] }[] = [
   {
+    title: 'App screens',
+    items: [
+      { id: 'app-shop', name: 'Shop' },
+      { id: 'app-fitness', name: 'Fitness' },
+      { id: 'app-wallet', name: 'Wallet' },
+      { id: 'app-messages', name: 'Messages' },
+      { id: 'app-onboarding', name: 'Onboarding' },
+      { id: 'app-profile', name: 'Profile and settings' },
+    ],
+  },
+  {
     title: 'Design system',
     items: [{ id: 'specimen', name: 'Specimen' }],
   },

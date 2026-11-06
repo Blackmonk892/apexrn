@@ -55,6 +55,12 @@ import SearchBarScreen from './src/screens/SearchBarScreen';
 import ChipScreen from './src/screens/ChipScreen';
 
 import ShowcaseScreen from './src/screens/ShowcaseScreen';
+import ShopApp from './src/screens/apps/shop';
+import FitnessApp from './src/screens/apps/fitness';
+import WalletApp from './src/screens/apps/wallet';
+import MessagesApp from './src/screens/apps/messages';
+import OnboardingApp from './src/screens/apps/onboarding';
+import ProfileApp from './src/screens/apps/profile';
 import PlaygroundScreen from './src/screens/PlaygroundScreen';
 import SpecimenScreen from './src/screens/specimen/SpecimenScreen';
 
@@ -137,9 +143,11 @@ function AppShell() {
     return () => sub.remove();
   }, []);
 
-  // Android hardware back navigates home instead of exiting the demo.
+  // Android hardware back navigates home instead of exiting the demo. Example apps (`app-*`)
+  // own their back stack and call onBack themselves once they're on their first page.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (currentScreen.startsWith('app-')) return false;
       if (currentScreen !== 'home') {
         setCurrentScreen('home');
         return true;
@@ -192,6 +200,12 @@ function AppShell() {
       case 'datepicker': return <DatePickerScreen onBack={() => setCurrentScreen('home')} />;
       case 'numberinput': return <NumberInputScreen onBack={() => setCurrentScreen('home')} />;
       case 'segmentedcontrol': return <SegmentedControlScreen onBack={() => setCurrentScreen('home')} />;
+      case 'app-shop': return <ShopApp onBack={() => setCurrentScreen('home')} />;
+      case 'app-fitness': return <FitnessApp onBack={() => setCurrentScreen('home')} />;
+      case 'app-wallet': return <WalletApp onBack={() => setCurrentScreen('home')} />;
+      case 'app-messages': return <MessagesApp onBack={() => setCurrentScreen('home')} />;
+      case 'app-onboarding': return <OnboardingApp onBack={() => setCurrentScreen('home')} />;
+      case 'app-profile': return <ProfileApp onBack={() => setCurrentScreen('home')} />;
       case 'ref-settings': return <SettingsScreen onBack={() => setCurrentScreen('home')} />;
       case 'ref-checkout': return <CheckoutScreen onBack={() => setCurrentScreen('home')} />;
       case 'ref-inbox': return <InboxScreen onBack={() => setCurrentScreen('home')} />;
