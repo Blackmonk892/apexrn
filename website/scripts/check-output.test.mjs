@@ -16,7 +16,8 @@ function build(base, mutate = () => {}) {
   const page = `<a href="${base}/docs">docs</a><script src="${base}/_next/a.js"></script>`;
   for (const f of ["index.html", "404.html", "docs.html", "docs/installation.html", "docs/theming.html", "docs/cli.html", "docs/components.html"]) put(f, page);
   put("docs/components/button.html", `${page}<iframe src="${base}/preview/index.html?x"></iframe>`);
-  put("preview/index.html");
+  put("preview/index.html", `<script src="${base}/preview/_expo/index.js"></script>`);
+  put("preview/_expo/index.js");
   put("sitemap.xml");
   put("robots.txt", "Sitemap: https://x/sitemap.xml");
   put("llms.txt");
@@ -54,6 +55,15 @@ test("a URL without the base path is reported", () => {
   const out = build("/apexrn", (put) => put("404.html", '<a href="/docs">docs</a>'));
   try {
     assert.match(checkOutput({ out, base: "/apexrn" }).join("\n"), /404\.html: URL without base path/);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("a preview built for the wrong mount path is reported", () => {
+  const out = build("/apexrn", (put) => put("preview/index.html", '<script src="/preview/_expo/index.js"></script>'));
+  try {
+    assert.match(checkOutput({ out, base: "/apexrn" }).join("\n"), /bundle URL outside \/apexrn\/preview/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

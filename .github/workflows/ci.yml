@@ -99,7 +99,6 @@ jobs:
         working-directory: website
         env:
           NEXT_PUBLIC_BASE_PATH: /apexrn
-          SKIP_PREVIEW_BUILD: '1'
           SKIP_PREVIEW_SHOTS: '1'
 
   registry-and-cli:

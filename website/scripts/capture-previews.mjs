@@ -5,7 +5,7 @@
 // channel "chrome" first, bundled chromium as the fallback. Skip with SKIP_PREVIEW_SHOTS=1.
 import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, extname, join, normalize } from "node:path";
+import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 if (process.env.SKIP_PREVIEW_SHOTS === "1") {
@@ -39,9 +39,10 @@ const jobs = Object.entries(manifest)
 
 const server = createServer((req, res) => {
   let path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+  if (path === base + "/__capture") return void res.writeHead(200, { "content-type": "text/html" }).end("<!doctype html>");
   if (base && path.startsWith(base)) path = path.slice(base.length);
   let file = normalize(join(publicDir, path));
-  if (!file.startsWith(publicDir)) return void res.writeHead(403).end();
+  if (file !== publicDir && !file.startsWith(publicDir + sep)) return void res.writeHead(403).end();
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
   if (!existsSync(file)) return void res.writeHead(404).end();
   res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -67,6 +68,7 @@ try {
   for (const mode of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: WIDTH, height: 900 }, reducedMotion: "reduce", colorScheme: mode, deviceScaleFactor: DSF });
     const page = await context.newPage();
+    await page.goto(origin + base + "/__capture");
     for (const { slug, id } of jobs) {
       const src = `${origin}${base}/preview/index.html?theme=${mode}&preset=neo#/example/${slug}/${id}`;
       try {

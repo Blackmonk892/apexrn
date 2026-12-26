@@ -36,6 +36,10 @@ npx apexrn add button card dialog
 - `--cwd <dir>`: project root, default the current directory.
 - `--no-install`, `--dry-run` (`add`), `--help`, `--version`.
 
+### Registry trust
+
+The CLI copies executable source and can install the peer packages listed by the registry. Use the official HTTPS registry or a local or custom registry you trust. Use `add --dry-run` to preview destination files and peer names, or `add --no-install` to review the source before installing peers.
+
 ### What gets written
 
 - Components go to your components directory and shared code to your lib directory; imports are rewritten to match.

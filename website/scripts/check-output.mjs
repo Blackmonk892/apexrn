@@ -36,11 +36,29 @@ export function checkOutput({ out, base = "", registry }) {
   for (const p of ["installation", "theming", "cli", "components"]) need(`docs/${p}.html`);
   need("api/search", "static search index");
   need("preview/index.html", "preview runtime");
+  const previewPath = join(out, "preview/index.html");
+  if (existsSync(previewPath)) {
+    const html = readFileSync(previewPath, "utf8");
+    const bundlePrefix = `${base}/preview/_expo/`;
+    const bundles = [...html.matchAll(/<script\b[^>]*\bsrc="(\/[^"]+\.js)"/g)].map((match) => match[1]);
+    if (!bundles.length) errors.push("preview/index.html has no Expo web bundle");
+    for (const url of bundles) {
+      if (!url.startsWith(bundlePrefix)) errors.push(`preview/index.html: bundle URL outside ${bundlePrefix}: ${url}`);
+      else need(url.slice(base.length + 1), "Expo web bundle");
+    }
+  }
 
   const indexPath = registry ? join(registry, "index.json") : join(out, "index.json");
   if (existsSync(indexPath)) {
     const index = JSON.parse(readFileSync(indexPath, "utf8"));
-    for (const item of index.items) need(`r/${item.name}.json`, "registry item");
+    const registryFiles = ["index.json", ...index.items.map((item) => `r/${item.name}.json`)];
+    for (const rel of registryFiles) {
+      if (rel !== "index.json") need(rel, "registry item");
+      const published = join(out, rel);
+      if (registry && existsSync(published) && !readFileSync(published).equals(readFileSync(join(registry, rel)))) {
+        errors.push(`${rel}: published bytes differ from the built registry`);
+      }
+    }
     for (const item of index.items.filter((i) => i.type === "component")) {
       need(`docs/components/${item.name}.html`, "component page");
       need(`docs/components/${item.name}/llms.txt`, "component llms.txt");

@@ -18,6 +18,7 @@ const version = JSON.parse(readFileSync(join(root, 'packages', 'cli', 'package.j
 
 // Provided by every React Native / Expo app, so never listed as an install.
 const BUILTIN = new Set(['react', 'react-native']);
+const peers = new Set(Object.keys(JSON.parse(readFileSync(join(src, 'package.json'), 'utf8')).peerDependencies));
 
 function pkgName(spec) {
   const parts = spec.split('/');
@@ -25,9 +26,15 @@ function pkgName(spec) {
 }
 
 function collect(dir, type) {
-  return readdirSync(join(src, dir))
-    .filter((f) => /\.tsx?$/.test(f) && f !== 'index.ts')
-    .map((file) => ({ dir, file, name: file.replace(/\.tsx?$/, ''), type }));
+  return readdirSync(join(src, dir), { withFileTypes: true })
+    .filter(({ name }) => /\.tsx?$/.test(name) && name !== 'index.ts')
+    .map((entry) => {
+      const file = entry.name;
+      if (!entry.isFile() || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.tsx?$/.test(file)) {
+        throw new Error(`Invalid registry source "${dir}/${file}": expected a regular kebab-case source file.`);
+      }
+      return { dir, file, name: file.replace(/\.tsx?$/, ''), type };
+    });
 }
 
 const entries = [...collect('lib', 'lib'), ...collect('components', 'component')].map((e) =>
@@ -68,6 +75,10 @@ const items = entries.map((e) => {
 
   // Peers that no import mentions (Reanimated 4 needs the worklets runtime).
   for (const d of [...dependencies]) (meta.impliedDependencies[d] ?? []).forEach((i) => dependencies.add(i));
+
+  for (const dependency of dependencies) {
+    if (!peers.has(dependency)) errors.push(`${path}: dependency "${dependency}" is not declared in packages/ui/package.json`);
+  }
 
   const description = meta.descriptions[e.name];
   if (!description) errors.push(`${path}: no description in registry/meta.json`);

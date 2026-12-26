@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { destFor, diffLines, rewriteImports } from './files.mjs';
-import { CONFIG_FILE, defaultConfig, installedPackages, readConfig, readPackageJson, writeConfig } from './project.mjs';
+import { CONFIG_FILE, defaultConfig, installedPackages, projectFile, readConfig, readPackageJson, writeConfig } from './project.mjs';
 import { getIndex, getItem, resolveClosure } from './registry.mjs';
 
 const HELP = `apexrn - copy ApexRN components into your Expo app
@@ -78,14 +78,12 @@ async function init(cwd, flags) {
       'This does not look like an Expo project (no "expo" dependency). ApexRN targets Expo; pass --force to continue anyway.',
     );
   }
-  if (existsSync(join(cwd, CONFIG_FILE)) && !flags.force) {
+  if ((await projectFile(cwd, CONFIG_FILE)).stat && !flags.force) {
     throw new Error(`${CONFIG_FILE} already exists. Pass --force to re-initialise.`);
   }
   const config = defaultConfig(cwd, flags);
-  await writeConfig(cwd, config);
-  log(`Created ${CONFIG_FILE}`);
   // `theme` pulls in colors, metrics and utils: the tokens every component reads.
-  await add(cwd, ['theme'], { ...flags, registry: config.registry });
+  await add(cwd, ['theme'], flags, config);
 
   log(`
 Next steps
@@ -104,8 +102,8 @@ Next steps
   4. Pass safe-area insets to AppBar / Drawer / BottomNav (useSafeAreaInsets).`);
 }
 
-async function add(cwd, names, flags) {
-  const config = await readConfig(cwd, flags);
+async function add(cwd, names, flags, initialConfig) {
+  const config = initialConfig ?? await readConfig(cwd, flags);
   if (flags.all) {
     names = (await getIndex(config.registry)).items.filter((i) => i.type === 'component').map((i) => i.name);
   }
@@ -114,27 +112,41 @@ async function add(cwd, names, flags) {
   const { order } = await resolveClosure(config.registry, names);
   const requested = new Set(names);
   const npmDeps = new Set();
-  const written = [];
+  const planned = new Map();
   const skipped = [];
 
   for (const entry of order) {
     entry.dependencies.forEach((d) => npmDeps.add(d));
-    const item = await getItem(config.registry, entry.name);
+    const item = await getItem(config.registry, entry.name, entry);
     for (const file of item.files) {
       const dest = destFor(file.path, config);
-      const abs = join(cwd, dest);
-      if (existsSync(abs) && !(flags.overwrite && requested.has(item.name))) {
-        skipped.push(dest);
-        continue;
-      }
-      if (!flags['dry-run']) {
-        await mkdir(dirname(abs), { recursive: true });
-        await writeFile(abs, rewriteImports(file.content, file.path, config));
-      }
-      written.push(dest);
+      const key = process.platform === 'linux' ? dest : dest.toLowerCase();
+      if (planned.has(key)) throw new Error(`Duplicate project destination "${dest}".`);
+      const { stat } = await projectFile(cwd, dest);
+      const overwrite = Boolean(flags.overwrite && requested.has(item.name));
+      planned.set(key, { dest, file, overwrite, skip: Boolean(stat && !overwrite) });
     }
   }
 
+  // Check the barrel before changing any files, even if the request only adds a library item.
+  await projectFile(cwd, config.componentsDir + '/index.ts');
+  if (initialConfig) {
+    await writeConfig(cwd, config, flags.force);
+    log(`Created ${CONFIG_FILE}`);
+  }
+  const written = [];
+  for (const { dest, file, overwrite, skip } of planned.values()) {
+    if (skip) {
+      skipped.push(dest);
+      continue;
+    }
+    if (!flags['dry-run']) {
+      const { path } = await projectFile(cwd, dest);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, rewriteImports(file.content, file.path, config), { flag: overwrite ? 'w' : 'wx' });
+    }
+    written.push(dest);
+  }
   if (!flags['dry-run']) await writeBarrel(cwd, config);
   written.forEach((f) => log(`  + ${f}`));
   skipped.forEach((f) => log(`  = ${f} (exists, kept)`));
@@ -147,12 +159,15 @@ async function add(cwd, names, flags) {
   const cmd = `npx expo install ${missing.join(' ')}`;
   if (flags['dry-run'] || flags['no-install']) return log(`\nInstall peer dependencies:\n  ${cmd}`);
   log(`\n${cmd}`);
-  // `expo install` picks versions matching the project's SDK and detects the package manager.
-  const res = spawnSync('npx', ['expo', 'install', ...missing], {
-    cwd,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  // The installed Expo CLI selects SDK-compatible versions and the app's package manager.
+  const requireFromProject = createRequire(join(cwd, 'package.json'));
+  let expoCli;
+  try {
+    expoCli = requireFromProject.resolve('expo/bin/cli');
+  } catch {
+    throw new Error(`Expo must be installed in this project before ApexRN can install peers. Then run:\n  ${cmd}`);
+  }
+  const res = spawnSync(process.execPath, [expoCli, 'install', ...missing], { cwd, stdio: 'inherit' });
   if (res.status !== 0) throw new Error(`Peer install failed. Run it yourself:\n  ${cmd}`);
 }
 
@@ -160,15 +175,20 @@ const BARREL_HEADER = '// Generated by apexrn: one import for every installed co
 
 /** Keeps `<componentsDir>/index.ts` in step with what is installed, unless the user has taken it over. */
 async function writeBarrel(cwd, config) {
-  const dir = join(cwd, config.componentsDir);
-  if (!existsSync(dir)) return;
-  const file = join(dir, 'index.ts');
-  if (existsSync(file) && !(await readFile(file, 'utf8')).startsWith(BARREL_HEADER)) return;
-  const names = (await readdir(dir))
-    .filter((f) => /\.tsx?$/.test(f) && !/^index\./.test(f))
-    .map((f) => f.replace(/\.tsx?$/, ''))
+  const { path: dir, stat: directory } = await projectFile(cwd, config.componentsDir, true);
+  if (!directory) return;
+  const { path: file, stat } = await projectFile(cwd, config.componentsDir + '/index.ts');
+  if (stat && !(await readFile(file, 'utf8')).startsWith(BARREL_HEADER)) return;
+  const names = (await readdir(dir, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name) && !/^index\./.test(entry.name))
+    .map((entry) => entry.name.replace(/\.tsx?$/, ''))
     .sort();
-  await writeFile(file, [BARREL_HEADER, ...names.map((n) => `export * from './${n}';`), ''].join('\n'));
+  const exports = names.map((name) => {
+    const quoted = JSON.stringify('./' + name);
+    const specifier = /^[\w.-]+$/.test(name) ? `'./${name}'` : quoted;
+    return `export * from ${specifier};`;
+  });
+  await writeFile(file, [BARREL_HEADER, ...exports, ''].join('\n'), { flag: stat ? 'w' : 'wx' });
 }
 
 async function diff(cwd, names, flags) {
@@ -179,8 +199,8 @@ async function diff(cwd, names, flags) {
     const item = await getItem(config.registry, name);
     for (const file of item.files) {
       const dest = destFor(file.path, config);
-      const abs = join(cwd, dest);
-      if (!existsSync(abs)) {
+      const { path: abs, stat } = await projectFile(cwd, dest);
+      if (!stat) {
         log(`${dest}: not installed`);
         continue;
       }
@@ -199,22 +219,17 @@ async function diff(cwd, names, flags) {
 }
 
 async function list(cwd, flags) {
-  let config = { registry: flags.registry ?? defaultConfig(cwd, flags).registry, componentsDir: '', libDir: '' };
-  try {
-    config = await readConfig(cwd, flags);
-  } catch {
-    // list works before init
-  }
-  const { items } = await getIndex(config.registry);
+  const config = (await projectFile(cwd, CONFIG_FILE)).stat ? await readConfig(cwd, flags) : null;
+  const { items } = await getIndex(config?.registry ?? defaultConfig(cwd, flags).registry);
   for (const type of ['component', 'theme', 'lib']) {
     const group = items.filter((i) => i.type === type);
     if (!group.length) continue;
     log(`\n${type}s`);
     for (const i of group) {
-      const dest = config.componentsDir ? destFor(i.files[0], config) : '';
-      const mark = dest && existsSync(join(cwd, dest)) ? '*' : ' ';
+      const dest = config && destFor(i.files[0], config);
+      const mark = dest && (await projectFile(cwd, dest)).stat ? '*' : ' ';
       log(` ${mark} ${i.name.padEnd(24)}${i.description}`);
     }
   }
-  if (config.componentsDir) log('\n* installed');
+  if (config) log('\n* installed');
 }

@@ -54,7 +54,7 @@ export function PhoneStage({ leaders }: { leaders: Leader[] }) {
       frame.current?.contentWindow?.postMessage(message, window.location.origin);
     }
     function onMessage(e: MessageEvent) {
-      if (e.source !== frame.current?.contentWindow) return;
+      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const data = e.data as { type?: string; part?: unknown } | null;
       if (data?.type === "apexrn:ready") {
         setReady(true);

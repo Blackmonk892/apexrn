@@ -19,7 +19,8 @@ export function rewriteImports(content, registryPath, config) {
   if (!registryPath.startsWith('components/')) return content;
   let rel = posix.relative(config.componentsDir, config.libDir);
   if (!rel.startsWith('.')) rel = `./${rel}`;
-  return content.replace(/(\bfrom\s+['"])\.\.\/lib\/([^'"]+)(['"])/g, `$1${rel}/$2$3`);
+  return content.replace(/(\bfrom\s+['"])\.\.\/lib\/([^'"]+)(['"])/g,
+    (_, prefix, file, quote) => `${prefix}${rel}/${file}${quote}`);
 }
 
 export function diffLines(a, b, context = 2) {
