@@ -36,7 +36,7 @@ import {
   useTheme,
 } from '@apexrn/ui';
 import { HighlightProvider, Part } from './part-highlight';
-import { isDemoControlMessage, postToParent } from './protocol';
+import { isParentMessage, isDemoControlMessage, postToParent } from './protocol';
 
 interface Run {
   id: string;
@@ -111,6 +111,7 @@ function useDemoLoop(steps: DemoStep[], onStop: () => void) {
     };
 
     function onMessage(event: MessageEvent) {
+      if (!isParentMessage(event)) return;
       if (!isDemoControlMessage(event.data)) return;
       if (event.data.running && !running) {
         running = true;

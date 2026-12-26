@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import { useTheme } from '@apexrn/ui';
-import { isHighlightMessage } from './protocol';
+import { isParentMessage, isHighlightMessage } from './protocol';
 
 interface Rect {
   x: number;
@@ -69,6 +69,7 @@ export function HighlightProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     function onMessage(event: MessageEvent) {
+      if (!isParentMessage(event)) return;
       if (isHighlightMessage(event.data)) setPart(event.data.part);
     }
     window.addEventListener('message', onMessage);

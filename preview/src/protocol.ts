@@ -71,25 +71,28 @@ export interface DemoStepMessage {
 
 export type PreviewToParentMessage = ReadyMessage | ResizeMessage | ErrorMessage | DemoStepMessage;
 
-/**
- * Optional allowlisted parent origin, set via EXPO_PUBLIC_PARENT_ORIGIN at build
- * time for production deploys. Defaults to '*' (this runtime never handles
- * secrets — it only renders public component demos).
- */
-const PARENT_ORIGIN = process.env.EXPO_PUBLIC_PARENT_ORIGIN || '*';
+// The website, preview and screenshot harness share an origin. An explicitly
+// configured origin still supports a separately hosted, trusted parent.
+function parentOrigin(): string {
+  const configured = process.env.EXPO_PUBLIC_PARENT_ORIGIN;
+  return configured && configured !== '*' ? configured : window.location.origin;
+}
+
+export function isParentMessage(event: MessageEvent): boolean {
+  return window.parent !== window && event.source === window.parent && event.origin === parentOrigin();
+}
 
 export function postToParent(message: PreviewToParentMessage): void {
-  if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.parent || window.parent === window) return;
-  window.parent.postMessage(message, PARENT_ORIGIN);
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || window.parent === window) return;
+  window.parent.postMessage(message, parentOrigin());
 }
 
 export function isRenderMessage(data: unknown): data is RenderMessage {
-  return (
-    typeof data === 'object' &&
-    data !== null &&
-    (data as { type?: unknown }).type === 'apexrn:render' &&
-    typeof (data as { component?: unknown }).component === 'string'
-  );
+  const d = data as { type?: unknown; component?: unknown; props?: unknown; theme?: unknown } | null;
+  return typeof d === 'object' && d !== null && d.type === 'apexrn:render' &&
+    typeof d.component === 'string' &&
+    (d.props === undefined || (typeof d.props === 'object' && d.props !== null && !Array.isArray(d.props))) &&
+    (d.theme === undefined || d.theme === 'light' || d.theme === 'dark' || d.theme === 'system');
 }
 
 export function isThemeMessage(data: unknown): data is ThemeMessage {

@@ -1,13 +1,14 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { BASE_PATH } from "@/lib/base-path";
 import shotSizes from "@/generated/preview-shots.json";
 import { usePreset } from "@/lib/preset";
 
 type Mode = "light" | "dark";
 const MIN_HEIGHT = 320;
+const noopSubscribe = () => () => {};
 // CSS px size of each static screenshot (written by scripts/capture-previews.mjs).
 const SHOTS = shotSizes as Record<string, Record<string, { w: number; h: number }>>;
 
@@ -18,7 +19,8 @@ function exampleUrl(slug: string, id: string, mode: Mode, preset: string) {
 export function ComponentPreview({ slug, id, title, minHeight = MIN_HEIGHT, children }: { slug: string; id: string; title: string; minHeight?: number; children: ReactNode }) {
   const { resolvedTheme } = useTheme();
   const preset = usePreset();
-  const siteMode: Mode = resolvedTheme === "dark" ? "dark" : "light";
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const siteMode: Mode = mounted && resolvedTheme === "dark" ? "dark" : "light";
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [override, setOverride] = useState<Mode | null>(null);
   const [src, setSrc] = useState<string | undefined>();
@@ -58,16 +60,16 @@ export function ComponentPreview({ slug, id, title, minHeight = MIN_HEIGHT, chil
 
   useEffect(() => {
     function onMessage(e: MessageEvent) {
-      if (e.source !== frameRef.current?.contentWindow) return;
+      if (e.origin !== window.location.origin || e.source !== frameRef.current?.contentWindow) return;
       const d = e.data as { type?: string; height?: number; message?: string } | null;
       if (d?.type === "apexrn:ready") {
         setReady(true);
         send({ type: "apexrn:theme", mode: latest.current.mode });
         send({ type: "apexrn:preset", preset: latest.current.preset });
-      } else if (d?.type === "apexrn:resize" && typeof d.height === "number") {
+      } else if (d?.type === "apexrn:resize" && typeof d.height === "number" && Number.isFinite(d.height) && d.height > 0) {
         setLiveHeight(Math.max(minHeight, Math.ceil(d.height)));
       } else if (d?.type === "apexrn:error") {
-        setError(d.message ?? "The example failed to render.");
+        setError(typeof d.message === "string" ? d.message : "The example failed to render.");
       }
     }
     window.addEventListener("message", onMessage);

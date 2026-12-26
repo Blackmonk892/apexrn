@@ -6,7 +6,7 @@ import { ApexRNProvider, useTheme, type PresetName } from '@apexrn/ui';
 
 import { ExampleScreen } from './src/example-screen';
 import { PreviewErrorBoundary } from './src/error-boundary';
-import { isPresetMessage, isRenderMessage, isThemeMessage, postToParent, type PreviewTheme, type RenderMessage } from './src/protocol';
+import { isParentMessage, isPresetMessage, isRenderMessage, isThemeMessage, postToParent, type PreviewTheme, type RenderMessage } from './src/protocol';
 import { resolveComponent } from './src/registry';
 import { useRoute, type Route } from './src/route';
 import { Showcase } from './src/showcase';
@@ -68,6 +68,7 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     function onMessage(event: MessageEvent) {
+      if (!isParentMessage(event)) return;
       if (isRenderMessage(event.data)) {
         setMessage(event.data);
       } else if (isThemeMessage(event.data)) {

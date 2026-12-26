@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -214,5 +214,52 @@ describe('cli', () => {
     assert.notEqual(r.status, 0);
     assert.match(r.stderr, /unsafe file path/);
     assert.ok(!existsSync(join(dir, 'src/x.ts')) && !existsSync(join(dir, 'x.ts')));
+  });
+  test('init rejects destinations outside the app before creating config', () => {
+    const dir = project();
+    const result = apexrn(dir, 'init', '--lib-dir', '../shared');
+    assert.notEqual(result.code, 0);
+    assert.match(result.out, /project-relative directory/);
+    assert.ok(!existsSync(join(dir, 'apexrn.json')));
+  });
+
+  test('add refuses a linked destination directory', () => {
+    const dir = project();
+    assert.equal(apexrn(dir, 'init').code, 0);
+    const outside = project({ src: false });
+    symlinkSync(outside, join(dir, 'src', 'components'), process.platform === 'win32' ? 'junction' : 'dir');
+    const result = apexrn(dir, 'add', 'button');
+    assert.notEqual(result.code, 0);
+    assert.match(result.out, /Unsafe project path/);
+    assert.ok(!existsSync(join(outside, 'apexrn')));
+  });
+
+  test('invalid dependency metadata is rejected before any component is written', () => {
+    const dir = project();
+    assert.equal(apexrn(dir, 'init').code, 0);
+    const folder = project({ src: false });
+    const entry = {
+      name: 'example', type: 'component', description: 'Example', registryDependencies: [],
+      dependencies: ['@example/theme@1.0.0'], files: ['components/example.tsx'],
+    };
+    writeFileSync(join(folder, 'index.json'), JSON.stringify({ items: [entry] }));
+    const result = spawnSync(process.execPath, [bin, 'add', 'example', '--cwd', dir, '--registry', folder], { encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Invalid npm dependency/);
+    assert.ok(!existsSync(join(dir, 'src/components/apexrn')));
+  });
+
+  test('installs missing peers through the project Expo CLI', () => {
+    const dir = project();
+    assert.equal(apexrn(dir, 'init').code, 0);
+    const expo = join(dir, 'node_modules', 'expo');
+    mkdirSync(join(expo, 'bin'), { recursive: true });
+    writeFileSync(join(expo, 'package.json'), '{"name":"expo"}');
+    writeFileSync(join(expo, 'bin/cli'), "require('node:fs').writeFileSync('expo-args.json', JSON.stringify(process.argv.slice(2)));");
+    const result = spawnSync(process.execPath, [bin, 'add', 'button', '--cwd', dir, '--registry', registry], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const args = JSON.parse(readFileSync(join(dir, 'expo-args.json'), 'utf8'));
+    assert.equal(args[0], 'install');
+    assert.ok(args.includes('expo-haptics'));
   });
 });
