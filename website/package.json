@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/generate-docs.mjs && node scripts/generate-theme-docs.mjs && node scripts/capture-cli.mjs && node scripts/capture-cli-docs.mjs && node scripts/generate-component-mdx.mjs",
+    "predev": "node scripts/generate-docs.mjs && node scripts/generate-theme-docs.mjs && node scripts/capture-cli.mjs && node scripts/capture-cli-docs.mjs && node scripts/generate-component-mdx.mjs && node scripts/build-preview.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/generate-docs.mjs && node scripts/generate-theme-docs.mjs && node scripts/capture-cli.mjs && node scripts/capture-cli-docs.mjs && node scripts/generate-component-mdx.mjs && node scripts/build-preview.mjs && node scripts/capture-previews.mjs",
     "build": "next build",
