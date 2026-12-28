@@ -1,51 +1,107 @@
-# apexrn
+# ApexRN
 
-CLI for ApexRN, a brutalist component library for React Native. Like shadcn/ui, it copies component source into your Expo app so you own and edit the code. There is no runtime package to depend on.
+**Bold interfaces. Brutalist design. Native experiences.**
 
-## Requirements
+ApexRN is an open-source, brutalist UI library for React Native and Expo. Build distinctive mobile interfaces with bold typography, hard shadows, expressive motion, and fully customizable components.
 
-- An Expo project (the CLI refuses to `init` without an `expo` dependency unless you pass `--force`). Components are tested against Expo SDK 57 and 58.
-- Node 18 or newer.
-- Peer packages (react-native-reanimated, react-native-worklets, react-native-gesture-handler, react-native-svg, expo-haptics, and others a component imports). `add` installs the missing ones with `npx expo install`, so versions match your SDK. Pass `--no-install` to get the command printed instead.
+[Documentation](https://apexrn.pages.dev) · [GitHub](https://github.com/Blackmonk892/apexrn) · [npm](https://www.npmjs.com/package/apexrn)
 
-## Usage
+![License](https://img.shields.io/badge/license-MIT-green)
+![npm](https://img.shields.io/npm/v/apexrn)
+![TypeScript](https://img.shields.io/badge/TypeScript-ready-blue)
+![Components](https://img.shields.io/badge/components-40-orange)
+
+## Features
+
+- **40 UI components** — from buttons and inputs to drawers, dialogs, carousels, and navigation.
+- **Brutalist design language** — bold borders, hard shadows, and distinctive visual hierarchy.
+- **Expressive motion** — spring animations, gesture-driven interactions, and haptic feedback.
+- **Customizable themes** — Neo and Raw presets with light, dark, and system modes.
+- **TypeScript** — typed components and utilities.
+- **Source-code ownership** — components live directly inside your application. Customize everything without depending on a runtime UI package.
+- **Dependency management** — automatically resolves component dependencies and installs required peer packages.
+
+## Getting started
+
+Inside your Expo project, run:
 
 ```bash
 npx apexrn init
+```
+
+Add your first components:
+
+```bash
 npx apexrn add button card dialog
 ```
 
-`init` writes `apexrn.json` and copies the theme and tokens (`theme`, `colors`, `metrics`, `utils`). It then prints how to wrap your app in `ApexRNProvider` and `GestureHandlerRootView`.
+Follow the setup instructions printed by the installer to configure `ApexRNProvider` and `GestureHandlerRootView`.
 
-### Commands
+Explore the complete component collection, interactive previews, and usage examples at **[apexrn.pages.dev](https://apexrn.pages.dev)**.
 
-| Command                             | What it does                                                                                              |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `apexrn init`                       | Creates `apexrn.json`, copies the theme and tokens. `--force` re-initialises or skips the Expo check.     |
-| `apexrn add <parts...>`             | Copies the named components plus the other components and `lib` files they need. Existing files are kept. |
-| `apexrn add --all`                  | Adds every component.                                                                                     |
-| `apexrn add <parts...> --overwrite` | Replaces the components you named with the upstream version. Dependencies are never overwritten.          |
-| `apexrn add ... --dry-run`          | Shows what would be written, writes nothing.                                                              |
-| `apexrn diff <parts...>`            | Shows how your copy differs from upstream.                                                                |
-| `apexrn list`                       | Lists everything in the registry and marks what is installed. Works before `init`.                        |
+## Components
 
-### Flags
+| Category   | Components                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Actions    | Button, Floating Action Button, Chip                                                                                    |
+| Inputs     | Input, Textarea, Checkbox, Radio Group, Switch, Slider, Select, Number Input, Input OTP, Date Picker, Search Bar, Label |
+| Layout     | Card, Brutal Surface, Separator, Accordion, Carousel                                                                    |
+| Navigation | App Bar, Bottom Nav, Tabs, Segmented Control, Drawer                                                                    |
+| Overlays   | Dialog, Alert Dialog, Sheet, Dropdown Menu                                                                              |
+| Feedback   | Alert, Toast, Toaster, Progress, Skeleton, Empty State                                                                  |
+| Display    | Avatar, Badge, Text, Marquee, List Item                                                                                 |
 
-- `--registry <url|path>`: registry to read from, an http(s) URL or a local directory. Default is `https://apexrn.pages.dev`. `init` stores it in `apexrn.json`.
-- `--components-dir <dir>`, `--lib-dir <dir>` (`init`): where components and shared files go.
-- `--cwd <dir>`: project root, default the current directory.
-- `--no-install`, `--dry-run` (`add`), `--help`, `--version`.
+## CLI reference
 
-### Registry trust
+| Command                             | Description                                            |
+| ----------------------------------- | ------------------------------------------------------ |
+| `npx apexrn init`                   | Initialize ApexRN and install theme files.             |
+| `npx apexrn add button`             | Install a component and its dependencies.              |
+| `npx apexrn add --all`              | Install all components.                                |
+| `npx apexrn list`                   | Explore available components.                          |
+| `npx apexrn diff button`            | Compare your component with the upstream version.      |
+| `npx apexrn add button --overwrite` | Replace the named component with its upstream version. |
+| `npx apexrn add button --dry-run`   | Preview installation without writing files.            |
 
-The CLI copies executable source and can install the peer packages listed by the registry. Use the official HTTPS registry or a local or custom registry you trust. Use `add --dry-run` to preview destination files and peer names, or `add --no-install` to review the source before installing peers.
+## Customization
 
-### What gets written
+ApexRN is designed to be yours.
 
-- Components go to your components directory and shared code to your lib directory; imports are rewritten to match.
-- `<componentsDir>/index.ts` is a generated barrel (`import { Button, Card } from './components/apexrn'`). Delete its first line to take ownership of it.
-- Restyle everything by editing `colors.ts` in your lib directory.
+Components are installed as editable TypeScript source files. Modify their appearance, behavior, animations, and implementation directly within your application.
+
+Edit `colors.ts` in your configured library directory to customize design tokens, typography, spacing, borders, and elevation across your interface.
+
+## Requirements
+
+- Node.js 18 or newer.
+- An Expo project.
+- Components tested against Expo SDK 57 and 58.
+
+Required peer dependencies are installed using `npx expo install` to match your Expo SDK.
+
+## Advanced configuration
+
+- `--registry <url|path>` — use a custom registry.
+- `--components-dir <dir>` — configure the component directory during initialization.
+- `--lib-dir <dir>` — configure the shared library directory during initialization.
+- `--cwd <dir>` — specify the project root.
+- `--no-install` — skip automatic peer dependency installation.
+- `--force` — reinitialize or bypass the Expo project check.
+
+The official component registry is hosted at `https://apexrn.pages.dev`.
+
+The installer copies executable source code and may install peer dependencies. Only use trusted registries. Use `--dry-run` to inspect planned changes or `--no-install` to review source before installing dependencies.
+
+## Contributing
+
+Issues, feature requests, and contributions are welcome.
+
+Visit the [GitHub repository](https://github.com/Blackmonk892/apexrn) to contribute.
 
 ## License
 
 MIT
+
+---
+
+**ApexRN — Give your native interfaces a personality.**
