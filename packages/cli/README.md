@@ -19,19 +19,19 @@ npx apexrn add button card dialog
 
 ### Commands
 
-| Command | What it does |
-|---|---|
-| `apexrn init` | Creates `apexrn.json`, copies the theme and tokens. `--force` re-initialises or skips the Expo check. |
-| `apexrn add <parts...>` | Copies the named components plus the other components and `lib` files they need. Existing files are kept. |
-| `apexrn add --all` | Adds every component. |
-| `apexrn add <parts...> --overwrite` | Replaces the components you named with the upstream version. Dependencies are never overwritten. |
-| `apexrn add ... --dry-run` | Shows what would be written, writes nothing. |
-| `apexrn diff <parts...>` | Shows how your copy differs from upstream. |
-| `apexrn list` | Lists everything in the registry and marks what is installed. Works before `init`. |
+| Command                             | What it does                                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `apexrn init`                       | Creates `apexrn.json`, copies the theme and tokens. `--force` re-initialises or skips the Expo check.     |
+| `apexrn add <parts...>`             | Copies the named components plus the other components and `lib` files they need. Existing files are kept. |
+| `apexrn add --all`                  | Adds every component.                                                                                     |
+| `apexrn add <parts...> --overwrite` | Replaces the components you named with the upstream version. Dependencies are never overwritten.          |
+| `apexrn add ... --dry-run`          | Shows what would be written, writes nothing.                                                              |
+| `apexrn diff <parts...>`            | Shows how your copy differs from upstream.                                                                |
+| `apexrn list`                       | Lists everything in the registry and marks what is installed. Works before `init`.                        |
 
 ### Flags
 
-- `--registry <url|path>`: registry to read from, an http(s) URL or a local directory. Default is `https://blackmonk892.github.io/apexrn`. `init` stores it in `apexrn.json`.
+- `--registry <url|path>`: registry to read from, an http(s) URL or a local directory. Default is `https://apexrn.pages.dev`. `init` stores it in `apexrn.json`.
 - `--components-dir <dir>`, `--lib-dir <dir>` (`init`): where components and shared files go.
 - `--cwd <dir>`: project root, default the current directory.
 - `--no-install`, `--dry-run` (`add`), `--help`, `--version`.

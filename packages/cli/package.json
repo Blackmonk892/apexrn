@@ -1,13 +1,31 @@
 {
   "name": "apexrn",
-  "version": "0.1.0",
-  "description": "CLI that copies ApexRN components into your Expo / React Native app (shadcn-style).",
+  "version": "0.1.1",
+  "description": "Brutalist UI for React Native and Expo. 40+ customizable components, bold aesthetics, and expressive motion. Own your code.",
   "type": "module",
-  "bin": { "apexrn": "bin/apexrn.mjs" },
-  "files": ["bin", "src"],
-  "engines": { "node": ">=18" },
+  "bin": {
+    "apexrn": "bin/apexrn.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\""
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://apexrn.pages.dev",
+  "keywords": [
+    "react-native",
+    "expo",
+    "brutalism",
+    "neobrutalism",
+    "ui",
+    "components",
+    "design-system",
+    "typescript"
+  ]
 }
