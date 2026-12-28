@@ -4,6 +4,12 @@ Brutalist UI components for React Native and Expo.
 
 ApexRN gives mobile apps a bold visual language: thick borders, hard offset shadows, sharp corners, high-contrast colors, and expressive interactions. Components are copied into your project, so you own the source and can change anything.
 
+<img width="1366" height="627" alt="screenshot-2026-12-29-004258" src="https://github.com/user-attachments/assets/81bd62c1-44bf-4727-b6f2-13a6ff2bffa0" />
+
+
+<img width="1366" height="627" alt="screenshot-2026-12-29-004247" src="https://github.com/user-attachments/assets/6d2a78af-6336-4a22-b000-c78dd1ac0992" />
+
+
 ## Why ApexRN
 
 - 40 React Native components and primitives
