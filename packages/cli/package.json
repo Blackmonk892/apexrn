@@ -1,7 +1,7 @@
 {
   "name": "apexrn",
-  "version": "0.1.1",
-  "description": "Brutalist UI for React Native and Expo. 40+ customizable components, bold aesthetics, and expressive motion. Own your code.",
+  "version": "0.1.2",
+  "description": "Brutalist UI library for React Native and Expo. 40 customizable components, expressive motion, bold aesthetics, and complete source-code ownership.",
   "type": "module",
   "bin": {
     "apexrn": "bin/apexrn.mjs"
@@ -21,11 +21,25 @@
   "keywords": [
     "react-native",
     "expo",
+    "ui",
+    "ui-library",
     "brutalism",
     "neobrutalism",
-    "ui",
     "components",
     "design-system",
-    "typescript"
-  ]
+    "typescript",
+    "mobile",
+    "react-native-ui",
+    "animation",
+    "reanimated"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Blackmonk892/apexrn.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Blackmonk892/apexrn/issues"
+  },
+  "author": "Anand Singh"
 }
