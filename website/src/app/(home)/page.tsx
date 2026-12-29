@@ -18,7 +18,7 @@ const description = "A CLI copies brutalist React Native components into your Ex
 export const metadata: Metadata = {
   ...pageMetadata("/", title, description),
   title: { absolute: title },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: { google: "VNktbmGwGuM728quTWEzBPa_JaO5acNOGtnhOu2PiVc" },
 };
 
 const websiteSchema = {

@@ -23,7 +23,6 @@ jobs:
       SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_DOMAIN && format('https://{0}', vars.SITE_DOMAIN) || 'https://blackmonk892.github.io/apexrn' }}
       NEXT_PUBLIC_BASE_PATH: ${{ !vars.SITE_DOMAIN && '/apexrn' || '' }}
-      GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
