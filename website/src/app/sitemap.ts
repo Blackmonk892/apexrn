@@ -1,14 +1,8 @@
 import type { MetadataRoute } from "next";
 import { source } from "@/lib/source";
+import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
-
-// Static export has no request-time host, so the absolute base comes from the deploy environment.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example-apexrn-site.invalid";
-
-if (!process.env.NEXT_PUBLIC_SITE_URL) {
-  console.warn("[sitemap] NEXT_PUBLIC_SITE_URL is not set, so sitemap.xml uses a placeholder domain.");
-}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

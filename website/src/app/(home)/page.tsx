@@ -9,11 +9,24 @@ import { OwnTheCode } from "@/components/landing/own-the-code";
 import { PartsTicker } from "@/components/landing/parts-ticker";
 import { PhoneStage, type Leader } from "@/components/landing/phone-stage";
 import { INIT_COMMAND } from "@/lib/site";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import "@/components/landing/landing.css";
 
+const title = "ApexRN: brutalist parts for React Native";
+const description = "A CLI copies brutalist React Native components into your Expo app. You own every line.";
+
 export const metadata: Metadata = {
-  title: { absolute: "ApexRN: brutalist parts for React Native" },
-  description: "A CLI copies brutalist React Native components into your Expo app. You own every line.",
+  ...pageMetadata("/", title, description),
+  title: { absolute: title },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "ApexRN",
+  url: `${SITE_URL}/`,
+  description,
 };
 
 // top is the part's centre as a percentage of the phone height, so each line meets the bezel level with its part.
@@ -32,6 +45,10 @@ export default function Home() {
   const leaders: Leader[] = ON_SCREEN.map((l) => ({ ...l, number: part(l.slug).number, name: part(l.slug).name }));
   return (
     <main id="nd-page" className="lp">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }}
+      />
       <section className="lp-hero" aria-labelledby="lp-h1">
         <h1 id="lp-h1" className="lp-h1">
           {HEADLINE.map((word, i) => (

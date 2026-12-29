@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import parts from "@/generated/parts.json";
 import { markdownPath, sidebarTree, source } from "@/lib/source";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
@@ -54,5 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = source.getPage(slug);
   if (!page) notFound();
-  return { title: page.data.title, description: page.data.description };
+  return {
+    ...pageMetadata(page.url, `${page.data.title} | ApexRN`, page.data.description),
+    title: page.data.title,
+  };
 }

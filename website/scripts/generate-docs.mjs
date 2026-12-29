@@ -407,7 +407,14 @@ function writeLlmsTxt(components) {
   const indexLines = [
     "# ApexRN",
     "",
-    "Brutalist UI component library for React Native / Expo. Copy-paste components, own the code.",
+    "> Brutalist UI component library for React Native / Expo. Copy-paste components, own the code.",
+    "",
+    "## Guides",
+    "",
+    "- [Introduction](docs)",
+    "- [Installation](docs/installation)",
+    "- [Theming](docs/theming)",
+    "- [CLI reference](docs/cli)",
     "",
     "## Components",
     "",
@@ -416,7 +423,8 @@ function writeLlmsTxt(components) {
     const dir = join(PUBLIC_DIR, "docs", "components", component.slug);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "llms.txt"), componentToLlmsTxt(component));
-    indexLines.push(`- [${component.name}](/docs/components/${component.slug}) — ${component.description} (plain text: /docs/components/${component.slug}/llms.txt)`);
+    const path = `docs/components/${component.slug}`;
+    indexLines.push(`- [${component.name}](${path}): ${component.description} ([Plain text](${path}/llms.txt))`);
   }
   mkdirSync(PUBLIC_DIR, { recursive: true });
   writeFileSync(join(PUBLIC_DIR, "llms.txt"), indexLines.join("\n") + "\n");

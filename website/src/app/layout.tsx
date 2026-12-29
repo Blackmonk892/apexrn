@@ -4,12 +4,11 @@ import type { ReactNode } from "react";
 import { ThemeColorSync } from "@/components/theme-color-sync";
 import { BASE_PATH } from "@/lib/base-path";
 import { PRESET_SCRIPT } from "@/lib/preset-script";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://example-apexrn-site.invalid";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL.endsWith("/") ? SITE_URL : `${SITE_URL}/`),
+  metadataBase: new URL(`${SITE_URL}/`),
   title: { default: "ApexRN", template: "%s | ApexRN" },
   description: "Brutalist UI components for React Native and Expo. A CLI copies the source into your app.",
   other: { "color-scheme": "light dark" },

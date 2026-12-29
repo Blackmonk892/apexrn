@@ -128,7 +128,7 @@ export function PhoneStage({ leaders }: { leaders: Leader[] }) {
             <img className="lp-shot lp-shot-light" src={`${STILL}-light.png`} width={390} height={844} alt="" aria-hidden="true" />
             <img className="lp-shot lp-shot-dark" src={`${STILL}-dark.png`} width={390} height={844} alt="" aria-hidden="true" />
             {/* eslint-enable @next/next/no-img-element */}
-            <iframe ref={frame} className="lp-frame" title="ApexRN training-plan screen, running live" />
+            <iframe ref={frame} className="lp-frame" title="ApexRN training-plan screen, running live" loading="lazy" />
           </div>
           <ul className="lp-leaders">
             {leaders.map((l, i) => (
